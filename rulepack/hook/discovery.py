@@ -1,5 +1,6 @@
 import re
 import shlex
+from codecs import BOM_UTF8
 from pathlib import Path
 
 from pydantic import BaseModel, Field, TypeAdapter
@@ -102,6 +103,7 @@ class HookFile(StrictModel):
 
 def parse_hook_document(content: bytes) -> dict[str, object]:
     """The parsed hook file, empty when it holds only whitespace."""
+    content = content.removeprefix(BOM_UTF8)
     return HOOK_FILE.validate_json(content) if content.strip() else {}
 
 

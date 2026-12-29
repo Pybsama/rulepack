@@ -786,11 +786,13 @@ def broken_text(
     return request.param
 
 
-@pytest.fixture
-def _write_blank_local_settings(git_repository: Path) -> None:
+@pytest.fixture(params=[b"", b"\xef\xbb\xbf \r\n"], ids=["empty", "bom-whitespace"])
+def _write_blank_local_settings(
+    git_repository: Path, request: pytest.FixtureRequest
+) -> None:
     path = git_repository / ".claude" / "settings.local.json"
     path.parent.mkdir()
-    path.write_bytes(b"")
+    path.write_bytes(request.param)
 
 
 @pytest.fixture(params=["{not json", None], ids=["syntax", "directory"])
@@ -919,9 +921,10 @@ def claude_local_settings_path(git_repository: Path) -> Path:
     return git_repository / ".claude" / "settings.local.json"
 
 
-@pytest.fixture
-def populated_text(install_harness: str) -> str:
-    return render(INSTALL_CASES[install_harness].populated, indent=4)
+@pytest.fixture(params=["", "\ufeff"], ids=["utf8", "utf8-bom"])
+def populated_text(install_harness: str, request: pytest.FixtureRequest) -> str:
+    text = render(INSTALL_CASES[install_harness].populated, indent=4)
+    return f"{request.param}{text}"
 
 
 @pytest.fixture
