@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v0.58.17 (2026-12-29)
+
+### Bug Fixes
+
+- **engine**: Time out ast-grep runs outside agent hooks
+  ([#861](https://github.com/justmatias/rulepack/pull/861),
+  [`5439f26`](https://github.com/justmatias/rulepack/commit/5439f26adf21b2cd495c1328a54187fb287a6265))
+
+
 ## v0.58.16 (2026-12-29)
 
 ### Bug Fixes
