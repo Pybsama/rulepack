@@ -10,12 +10,12 @@ from rulepack.utils import (
 )
 
 
-def test_cache_root_uses_xdg_cache_home_when_absolute(tmp_path: Path) -> None:
-    assert locate_cache_root() == tmp_path / "cache" / "rulepack"
+def test_cache_root_uses_xdg_cache_home_when_absolute(cache_home: Path) -> None:
+    assert locate_cache_root() == cache_home / "rulepack"
 
 
-@pytest.mark.usefixtures("_set_relative_cache_home")
-def test_cache_root_defaults_to_home_when_xdg_cache_home_is_relative(
+@pytest.mark.usefixtures("_set_unusable_cache_home")
+def test_cache_root_defaults_to_home_when_xdg_cache_home_is_unusable(
     user_home: Path,
 ) -> None:
     assert locate_cache_root() == user_home / ".cache" / "rulepack"
