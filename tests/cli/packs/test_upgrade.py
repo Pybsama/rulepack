@@ -222,12 +222,15 @@ def test_upgrade_preserves_toml_comments_when_bumping_version_tag(
     publish_tag("v1.1.0")
     lock_at_ref("v1.0.0")
     config_file = consumer / ".rulepack.toml"
-    config_file.write_text(prefix + "# keep this comment\n" + config_file.read_text())
+    config_file.write_text(
+        prefix + "# keep this comment\n" + config_file.read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
 
     completed = upgrade()
 
     assert completed.returncode == 0, completed.stderr
-    updated_text = config_file.read_text()
+    updated_text = config_file.read_text(encoding="utf-8")
     assert updated_text.startswith(prefix + "# keep this comment\n")
     assert 'ref = "v1.1.0"' in updated_text
 
