@@ -8,7 +8,6 @@ from unittest.mock import DEFAULT, Mock
 
 import pytest
 from polyfactory.factories.pydantic_factory import ModelFactory
-from polyfactory.fields import PostGenerated
 from polyfactory.pytest_plugin import register_fixture
 
 from rulepack.engine import Finding
@@ -29,10 +28,6 @@ from .helpers import LAYOUT_CASES, LayoutCase
 class PrintFindingFactory(FindingFactory):
     """A single-line no-print warning on line 1, columns 1 to 9."""
 
-    line = 1
-    column = 1
-    end_line = PostGenerated(lambda _name, values: values["line"])
-    end_column = 9
     rule = "no-print"
     message = "Use logging instead of print."
     note = None
@@ -65,8 +60,7 @@ def scan_session(tmp_path: Path) -> Callable[..., ReconciledFindings]:
             scanned_files=files
             if files is not None
             else {
-                normalize_file_key(finding.file or "", root=tmp_path)
-                for finding in findings
+                normalize_file_key(finding.file, root=tmp_path) for finding in findings
             },
             min_severity="hint",
         )
@@ -104,7 +98,7 @@ def two_file_findings(
 def excess_file_findings(finding_factory: type[FindingFactory]) -> list[Finding]:
     return [
         finding_factory.build(file="big.py", line=index, rule=f"r-{index:04d}")
-        for index in range(MAX_DISPLAY_GROUPS_PER_FILE + 10)
+        for index in range(1, MAX_DISPLAY_GROUPS_PER_FILE + 11)
     ]
 
 
