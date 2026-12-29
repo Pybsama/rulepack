@@ -569,16 +569,19 @@ def documented_hook_file(request: pytest.FixtureRequest) -> HookFileCase:
     return request.param
 
 
-@pytest.fixture
+@pytest.fixture(params=[b"", b"\xef\xbb\xbf"], ids=["utf8", "utf8-bom"])
 def _write_documented_hook_file(
     *,
+    request: pytest.FixtureRequest,
     documented_hook_file: HookFileCase,
     git_repository: Path,
     user_home: Path,
     write_hook_file: Callable[[Path, object], None],
 ) -> None:
     base = user_home if documented_hook_file.in_home else git_repository
-    write_hook_file(base / documented_hook_file.path, documented_hook_file.document)
+    path = base / documented_hook_file.path
+    write_hook_file(path, documented_hook_file.document)
+    path.write_bytes(request.param + path.read_bytes())
 
 
 @pytest.fixture(params=list(COVERAGE_CASES.values()), ids=list(COVERAGE_CASES))

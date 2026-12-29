@@ -226,6 +226,7 @@ def test_upgrade_preserves_toml_comments_when_bumping_version_tag(
         prefix + "# keep this comment\n" + config_file.read_text(encoding="utf-8"),
         encoding="utf-8",
     )
+    assert 'ref = "v1.0.0"' in config_file.read_text(encoding="utf-8")
 
     completed = upgrade()
 
