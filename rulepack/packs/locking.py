@@ -71,6 +71,9 @@ class SourceUpgrade(StrictModel):
         description="Old lock entry, or the config's source if unlocked."
     )
     current: LockEntry = Field(description="New lock entry.")
+    previous_config_ref: str | None = Field(
+        default=None, description="Old configured ref, if the config changed."
+    )
 
 
 class SourceLocker(StrictModel):
@@ -120,9 +123,12 @@ class SourceLocker(StrictModel):
             SourceUpgrade(
                 name=name,
                 previous=previous.sources.get(name, git_sources[name]),
-                current=entry,
+                current=pins[name],
+                previous_config_ref=(
+                    git_sources[name].ref if name in moved_refs else None
+                ),
             )
-            for name, entry in changed.items()
+            for name in sorted(changed.keys() | moved_refs.keys())
         ]
         if dry_run:
             return upgrades
@@ -130,7 +136,7 @@ class SourceLocker(StrictModel):
         # every change.
         if moved_refs:
             self._update_config_refs(moved_refs)
-        if upgrades:
+        if changed:
             write_lock(self.config.lock_file, lock)
         return upgrades
 

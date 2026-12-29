@@ -15,7 +15,7 @@ Every command, flag and configuration key. To add rulepack to a repo, start with
 | `rulepack test [--json]` | Runs the project's local ast-grep rule tests (below). |
 | `rulepack packs validate [--json]` | Checks the local pack manifest, example coverage and rule tests. |
 | `rulepack packs lock` | Pins every git source in `rulepack.lock` and fetches it. Pins whose `git` and `ref` still match the config are kept; a changed `ref` is re-resolved. |
-| `rulepack packs upgrade [--dry-run] [SOURCE ...]` | Re-resolves the named git sources (default: all) in `rulepack.lock` and prints `old_commit -> new_commit` ([details](#upgrading-sources)). With `--dry-run`, writes nothing. |
+| `rulepack packs upgrade [--dry-run] [SOURCE ...]` | Re-resolves the named git sources (default: all) in `rulepack.lock` and reports changed pins or configured refs ([details](#upgrading-sources)). With `--dry-run`, writes nothing. |
 | `rulepack packs list [--json]` | Lists every source's packs and checks, with each git source's locked commit. |
 | `rulepack config [--rules] [--json]` | Prints the resolved config. If `--rules` cannot launch ast-grep, the command exits with code 2 and writes the error to stderr. Stdout stays empty. |
 | `rulepack hook post-edit [--min-severity LEVEL]`, `rulepack hook stop [--min-severity LEVEL]` | Agent hooks (below). |
@@ -150,7 +150,7 @@ What `rulepack packs upgrade` does depends on the source's `ref`:
 
 A version tag is three numbers with an optional lowercase `v`, such as `v7.4.0`, and a `-` suffix makes it a prerelease, such as `v8.0.0-rc.1`. Tags with build metadata (`v7.4.0+build.5`) or fewer numbers (`v7`) count as other tags. A branch named like a version counts as a branch unless a tag has the same name. When two tags name the same version, the one that sorts first as text wins: between `v8.0.0` and `8.0.0`, the ref becomes `8.0.0`.
 
-It updates `.rulepack.toml` (when a version tag moves) and `rulepack.lock`, and prints each changed source's old and new pin. If any new version can't build a selected pack, it saves nothing. `--dry-run` fails the same way.
+It updates `.rulepack.toml` when a version tag moves and `rulepack.lock` when a pin changes. It reports both kinds of change, including a moved config ref when the lock is already current. If any new version can't build a selected pack, it saves nothing. `--dry-run` fails the same way.
 
 The exit code is 0 on success, whether or not anything changed, and 2 for a usage, config, lock or git error. To detect changes in a script, check `git diff` on `.rulepack.toml` and `rulepack.lock`.
 

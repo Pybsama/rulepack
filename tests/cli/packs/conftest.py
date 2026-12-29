@@ -71,6 +71,28 @@ def lock_at_ref(
 
 
 @pytest.fixture
+def drifted_config_commit(
+    *,
+    consumer: Path,
+    publish_tag: Callable[[str], str],
+    lock_at_ref: Callable[[str], None],
+) -> str:
+    """Lock team at v2.0.0, then restore its config ref to v1.0.0; return the commit."""
+    publish_tag("v1.0.0")
+    locked = publish_tag("v2.0.0")
+    lock_at_ref("v2.0.0")
+    assert read_pin(consumer)["commit"] == locked
+    config_file = consumer / ".rulepack.toml"
+    config_file.write_text(
+        config_file.read_text(encoding="utf-8").replace(
+            'ref = "v2.0.0"', 'ref = "v1.0.0"'
+        ),
+        encoding="utf-8",
+    )
+    return locked
+
+
+@pytest.fixture
 def upgrade(consumer: Path, run_rulepack: RunCommand) -> RunCommand:
     def run(*arguments: str) -> subprocess.CompletedProcess[str]:
         return run_rulepack("packs", "upgrade", *arguments, working_directory=consumer)
