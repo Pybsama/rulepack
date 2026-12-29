@@ -1,12 +1,13 @@
 import json
 import math
+import subprocess
 from collections.abc import Callable
 from functools import partial
 from pathlib import Path
+from unittest.mock import DEFAULT, Mock
 
 import pytest
 from polyfactory.factories.pydantic_factory import ModelFactory
-from polyfactory.fields import PostGenerated
 from polyfactory.pytest_plugin import register_fixture
 
 from rulepack.engine import Finding
@@ -27,10 +28,6 @@ from .helpers import LAYOUT_CASES, LayoutCase
 class PrintFindingFactory(FindingFactory):
     """A single-line no-print warning on line 1, columns 1 to 9."""
 
-    line = 1
-    column = 1
-    end_line = PostGenerated(lambda _name, values: values["line"])
-    end_column = 9
     rule = "no-print"
     message = "Use logging instead of print."
     note = None
@@ -63,8 +60,7 @@ def scan_session(tmp_path: Path) -> Callable[..., ReconciledFindings]:
             scanned_files=files
             if files is not None
             else {
-                normalize_file_key(finding.file or "", root=tmp_path)
-                for finding in findings
+                normalize_file_key(finding.file, root=tmp_path) for finding in findings
             },
             min_severity="hint",
         )
@@ -102,7 +98,7 @@ def two_file_findings(
 def excess_file_findings(finding_factory: type[FindingFactory]) -> list[Finding]:
     return [
         finding_factory.build(file="big.py", line=index, rule=f"r-{index:04d}")
-        for index in range(MAX_DISPLAY_GROUPS_PER_FILE + 10)
+        for index in range(1, MAX_DISPLAY_GROUPS_PER_FILE + 11)
     ]
 
 
@@ -114,10 +110,31 @@ def excess_session_findings(finding_factory: type[FindingFactory]) -> list[Findi
     ]
 
 
-@pytest.fixture(params=[math.inf, 0], ids=["git-fails", "timeout"])
-def git_failure_deadline(request: pytest.FixtureRequest) -> float:
-    """A deadline that lets Git fail on its own, or one that has already passed."""
-    return float(request.param)
+@pytest.fixture
+def _commit_violating_target(
+    *,
+    _write_violating_target: None,
+    lint_sandbox: Path,
+    commit: Callable[..., None],
+) -> None:
+    """A violation that a working Git would report as pre-existing."""
+    commit(lint_sandbox)
+
+
+@pytest.fixture(params=[False, True], ids=["git-fails", "timeout"])
+def _fail_changed_lines(
+    *, request: pytest.FixtureRequest, _spy_on_subprocess: None, subprocess_spy: Mock
+) -> None:
+    """Fail or time out the changed-lines diff and leave other commands alone."""
+
+    def fail_diff(command: list[str], **_kwargs: object) -> object:
+        if "-U0" not in command:
+            return DEFAULT
+        if request.param:
+            raise subprocess.TimeoutExpired(command, 0)
+        return subprocess.CompletedProcess(command, 128, stdout=b"", stderr=b"fatal")
+
+    subprocess_spy.side_effect = fail_diff
 
 
 @pytest.fixture

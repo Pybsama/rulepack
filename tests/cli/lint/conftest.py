@@ -55,7 +55,11 @@ def run_lint(scan: RunScan, lint_sandbox: Path) -> RunScan:
     params=[
         (
             2,
-            '{"range":{"start":{"line":0,"column":0},"end":{"line":0,"column":1}}}\n',
+            (
+                '{"file":"a.py","ruleId":"no-print","severity":"warning",'
+                '"message":"msg","range":{"start":{"line":0,"column":0},'
+                '"end":{"line":0,"column":1}}}\n'
+            ),
             "ast-grep: scan interrupted",
         ),
         (
@@ -66,7 +70,15 @@ def run_lint(scan: RunScan, lint_sandbox: Path) -> RunScan:
                 "EOF while parsing an object at line 1 column 1"
             ),
         ),
-        (0, "{}\n", f"{INVALID_STREAM_MESSAGE}: range: Field required"),
+        (
+            0,
+            "{}\n",
+            f"{INVALID_STREAM_MESSAGE}: "
+            + "; ".join(
+                f"{field}: Field required"
+                for field in ("file", "ruleId", "severity", "message", "range")
+            ),
+        ),
         (1, "", "ast-grep scan exited with code 1"),
     ],
     ids=[
@@ -398,11 +410,11 @@ def report_rules_per_mode(
     def report() -> list[set[tuple[str, str]]]:
         return [
             {
-                (finding.rule or "", finding.severity or "")
+                (finding.rule, finding.severity)
                 for finding in StepResult.model_validate(
                     scan(locked_consumer, *arguments)[1]["scan"]
                 ).findings
-                if Path(finding.file or "").name == "new.py"
+                if Path(finding.file).name == "new.py"
             }
             for arguments in ((), ("new.py",), ("--changed", "--base-ref", "HEAD"))
         ]
