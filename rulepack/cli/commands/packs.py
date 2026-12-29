@@ -27,7 +27,8 @@ app = typer.Typer(
 
 SourceNames = Annotated[list[str] | None, typer.Argument(metavar="SOURCE")]
 DryRun = Annotated[
-    bool, typer.Option("--dry-run", help="Show commit changes and write nothing.")
+    bool,
+    typer.Option("--dry-run", help="Show ref and commit changes and write nothing."),
 ]
 SourcesJsonOutput = Annotated[
     bool,
@@ -50,13 +51,24 @@ def print_sources(described: dict[str, SourceDescription]) -> None:
 
 
 def render_pin_heading(change: SourceUpgrade) -> str:
+    if change.previous == change.current:
+        return (
+            f"{change.name}: {change.previous_config_ref} -> {change.current.ref} "
+            f"(lock unchanged at {change.current.commit})"
+        )
     commit = change.previous.pinned_commit
     old_label, old_commit = commit or "(unlocked)", commit or "unlocked"
     new_label = change.current.commit
     if change.previous.ref != change.current.ref:
         old_label = f"{change.previous.ref} ({old_commit})"
         new_label = f"{change.current.ref} ({new_label})"
-    return f"{change.name}: {old_label} -> {new_label}"
+    heading = f"{change.name}: {old_label} -> {new_label}"
+    if (
+        change.previous_config_ref is not None
+        and change.previous_config_ref != change.previous.ref
+    ):
+        heading += f" (config: {change.previous_config_ref} -> {change.current.ref})"
+    return heading
 
 
 def print_upgrades(changes: list[SourceUpgrade]) -> None:

@@ -129,6 +129,45 @@ def test_upgrade_moves_to_the_newest_stable_version_when_ref_is_a_version(
     assert 'ref = "v10.0.0"' in (consumer / ".rulepack.toml").read_text()
 
 
+def test_upgrade_reports_config_only_ref_move_and_writes_nothing_when_dry_run(
+    *,
+    drifted_config_commit: str,
+    read_project_files: Callable[[], list[bytes]],
+    upgrade: RunCommand,
+) -> None:
+    before = read_project_files()
+
+    completed = upgrade("--dry-run")
+
+    assert completed.returncode == 0, completed.stderr
+    assert completed.stdout == (
+        "Dry run, nothing written:\n"
+        f"- team: v1.0.0 -> v2.0.0 (lock unchanged at {drifted_config_commit})\n"
+    )
+    assert read_project_files() == before
+
+
+def test_upgrade_reports_config_ref_when_it_differs_from_the_previous_pin(
+    *,
+    consumer: Path,
+    drifted_config_commit: str,
+    publish_tag: Callable[[str], str],
+    upgrade: RunCommand,
+) -> None:
+    newest = publish_tag("v3.0.0")
+    assert 'ref = "v1.0.0"' in (consumer / ".rulepack.toml").read_text(encoding="utf-8")
+
+    completed = upgrade()
+
+    assert completed.returncode == 0, completed.stderr
+    assert completed.stdout == (
+        f"- team: v2.0.0 ({drifted_config_commit}) -> v3.0.0 ({newest}) "
+        "(config: v1.0.0 -> v3.0.0)\n"
+    )
+    pin = read_pin(consumer)
+    assert (pin["ref"], pin["commit"]) == ("v3.0.0", newest)
+
+
 def test_upgrade_moves_to_the_stable_version_when_ref_is_its_prerelease(
     *,
     consumer: Path,
@@ -150,26 +189,24 @@ def test_upgrade_moves_to_the_stable_version_when_ref_is_its_prerelease(
 def test_upgrade_keeps_the_locked_commit_when_the_lock_already_has_the_newest_tag(
     *,
     consumer: Path,
+    drifted_config_commit: str,
     lock_file: Path,
     publish_tag: Callable[[str], str],
-    lock_at_ref: Callable[[str], None],
     upgrade: RunCommand,
 ) -> None:
-    publish_tag("v1.0.0")
-    locked = publish_tag("v1.1.0")
-    lock_at_ref("v1.1.0")
-    assert read_pin(consumer)["commit"] == locked
     before = lock_file.read_bytes()
-    config_file = consumer / ".rulepack.toml"
-    config_file.write_text(config_file.read_text().replace("v1.1.0", "v1.0.0"))
-    publish_tag("v1.1.0")
+    assert 'ref = "v1.0.0"' in (consumer / ".rulepack.toml").read_text(encoding="utf-8")
+    publish_tag("v2.0.0")
 
     completed = upgrade()
 
     assert completed.returncode == 0, completed.stderr
-    assert completed.stdout == "Nothing to upgrade.\n"
+    assert (
+        completed.stdout
+        == f"- team: v1.0.0 -> v2.0.0 (lock unchanged at {drifted_config_commit})\n"
+    )
     assert lock_file.read_bytes() == before
-    assert read_pin(consumer)["ref"] == "v1.1.0"
+    assert read_pin(consumer)["ref"] == "v2.0.0"
 
 
 @pytest.mark.parametrize("prefix", ["", "\ufeff"], ids=["utf8", "utf8-bom"])
