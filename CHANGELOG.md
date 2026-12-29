@@ -2,6 +2,49 @@
 
 <!-- version list -->
 
+## v0.58.19 (2026-12-29)
+
+### Bug Fixes
+
+- **config**: Reject empty git sources and a pack named "*"
+  ([#871](https://github.com/justmatias/rulepack/pull/871),
+  [`3f478e9`](https://github.com/justmatias/rulepack/commit/3f478e975364124580be6f22b045a69b5af51a25))
+
+### Refactoring
+
+- **hook**: Keep the simpler event lookups ([#871](https://github.com/justmatias/rulepack/pull/871),
+  [`3f478e9`](https://github.com/justmatias/rulepack/commit/3f478e975364124580be6f22b045a69b5af51a25))
+
+- **lint**: Model scan targeting and outputs as unions
+  ([#870](https://github.com/justmatias/rulepack/pull/870),
+  [`338d624`](https://github.com/justmatias/rulepack/commit/338d624442bdb1567f45cb7c5f39651fecdc4e5a))
+
+- **lint**: Split StepResult into a discriminated union
+  ([#860](https://github.com/justmatias/rulepack/pull/860),
+  [`af88590`](https://github.com/justmatias/rulepack/commit/af88590db512f05ea61ec8dd5406e2cd11d26c49))
+
+### Testing
+
+- Cover hook lock contention and run wheel tests on Windows
+  ([#869](https://github.com/justmatias/rulepack/pull/869),
+  [`7632c8b`](https://github.com/justmatias/rulepack/commit/7632c8b740d473e3b10ec3846c680ca3d60fb941))
+
+- Keep git in tests off the network ([#869](https://github.com/justmatias/rulepack/pull/869),
+  [`7632c8b`](https://github.com/justmatias/rulepack/commit/7632c8b740d473e3b10ec3846c680ca3d60fb941))
+
+- **hook**: Cover finding keys and session lock contention
+  ([#869](https://github.com/justmatias/rulepack/pull/869),
+  [`7632c8b`](https://github.com/justmatias/rulepack/commit/7632c8b740d473e3b10ec3846c680ca3d60fb941))
+
+- **lint**: Share the scan patch type and require full-scan excludes
+  ([#870](https://github.com/justmatias/rulepack/pull/870),
+  [`338d624`](https://github.com/justmatias/rulepack/commit/338d624442bdb1567f45cb7c5f39651fecdc4e5a))
+
+- **wheel**: Cover more commands and run wheel tests on Windows
+  ([#869](https://github.com/justmatias/rulepack/pull/869),
+  [`7632c8b`](https://github.com/justmatias/rulepack/commit/7632c8b740d473e3b10ec3846c680ca3d60fb941))
+
+
 ## v0.58.18 (2026-12-29)
 
 ### Bug Fixes
