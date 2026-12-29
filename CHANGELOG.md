@@ -2,6 +2,27 @@
 
 <!-- version list -->
 
+## v0.58.11 (2026-12-29)
+
+### Bug Fixes
+
+- **packs**: Report config-only ref upgrades
+  ([#811](https://github.com/justmatias/rulepack/pull/811),
+  [`f2c7c5f`](https://github.com/justmatias/rulepack/commit/f2c7c5f566c0edf6324db3d8d3ce038aa6575fb0))
+
+### Refactoring
+
+- Move rule-test exits to engine and collapse verify and scan
+  ([#843](https://github.com/justmatias/rulepack/pull/843),
+  [`fcb542c`](https://github.com/justmatias/rulepack/commit/fcb542cf3186fdab7fc3838c8319a8f679d2f36e))
+
+### Testing
+
+- **packs**: Simplify drifted-config upgrade tests
+  ([#811](https://github.com/justmatias/rulepack/pull/811),
+  [`f2c7c5f`](https://github.com/justmatias/rulepack/commit/f2c7c5f566c0edf6324db3d8d3ce038aa6575fb0))
+
+
 ## v0.58.10 (2026-12-29)
 
 ### Bug Fixes
