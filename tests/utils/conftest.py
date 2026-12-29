@@ -40,5 +40,10 @@ def _hide_git_directories(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture
+def _set_relative_cache_home(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("XDG_CACHE_HOME", "relcache")
+
+
+@pytest.fixture
 def _set_git_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("RULEPACK_GIT_TIMEOUT", "12.5")
