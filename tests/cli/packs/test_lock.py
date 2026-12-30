@@ -4,9 +4,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from rulepack.packs import Lock
 from tests.cli.helpers import RunCommand
-from tests.helpers import read_head_commit
+from tests.helpers.integration import PROJECT_STORE, read_head_commit
 
 
 def test_lock_pins_the_branch_head_when_a_git_source_is_declared(
@@ -46,7 +45,7 @@ def test_lock_records_no_source_when_the_only_source_is_a_path(
     completed = run_rulepack("packs", "lock", working_directory=path_consumer)
 
     assert completed.returncode == 0, completed.stderr
-    assert Lock.read(path_consumer / "rulepack.lock").sources == {}
+    assert PROJECT_STORE.read_lock(path_consumer / "rulepack.lock").sources == {}
 
 
 @pytest.mark.usefixtures("_write_empty_lock", "_install_read_text_spy")
@@ -131,24 +130,3 @@ def test_lock_skips_the_refresh_when_every_pin_matches_its_ref(
     assert completed.returncode == 0, completed.stderr
     assert read_project_files() == before
     assert "git fetch --quiet --prune" not in git_trace.read_text(encoding="utf-8")
-
-
-def test_packs_lock_fails_with_timeout_error_when_git_stalls(
-    *,
-    consumer: Path,
-    lock_file: Path,
-    source_url: str,
-    install_stalled_git: Callable[[], list[float]],
-    run_rulepack: RunCommand,
-) -> None:
-    assert not lock_file.exists()
-    timeouts = install_stalled_git()
-
-    completed = run_rulepack("packs", "lock", working_directory=consumer)
-
-    assert completed.returncode == 2
-    assert "git clone" in completed.stderr
-    assert source_url in completed.stderr
-    assert "timed out" in completed.stderr
-    assert timeouts[0] == pytest.approx(0.05)
-    assert not lock_file.exists()

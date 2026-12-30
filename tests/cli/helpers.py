@@ -1,22 +1,14 @@
 import subprocess
 from collections.abc import Callable
-from pathlib import Path
 from typing import Any
 
 from pydantic import TypeAdapter
 
-from rulepack.cli.report import StepReport
-from rulepack.engine import Finding
+from rulepack.adapters.cli import StepReport
+from rulepack.core.models.lint import Finding
 
 type RunCommand = Callable[..., subprocess.CompletedProcess[str]]
 type RunScan = Callable[..., tuple[int, dict[str, Any]]]
-
-
-def write_broken_rule(repository: Path) -> None:
-    """Add a rule file that ast-grep cannot parse to the repo's checks."""
-    (repository / "lint" / "rules" / "broken.yml").write_text(
-        "id: broken\nlanguage: Python\nmessage: No rule\n", encoding="utf-8"
-    )
 
 
 def parse_findings(step: object) -> list[Finding]:
